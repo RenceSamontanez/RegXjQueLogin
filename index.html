@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login & Registration</title>
+    <link rel="stylesheet" href="login.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <div class="blood-moon" aria-hidden="true">
+        <svg width="100%" height="100%" viewBox="0 0 180 180">
+            <defs>
+                <radialGradient id="moonGlow" cx="50%" cy="50%" r="60%">
+                    <stop offset="0%" stop-color="#ff1744" stop-opacity="1"/>
+                    <stop offset="60%" stop-color="#a3001a" stop-opacity="0.95"/>
+                    <stop offset="100%" stop-color="#1a0022" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="moonBody" cx="50%" cy="50%" r="80%">
+                    <stop offset="0%" stop-color="#ff1744"/>
+                    <stop offset="60%" stop-color="#a3001a"/>
+                    <stop offset="100%" stop-color="#4a001a"/>
+                </radialGradient>
+            </defs>
+            <circle cx="90" cy="90" r="85" fill="url(#moonGlow)" />
+            <circle cx="90" cy="90" r="70" fill="url(#moonBody)" />
+            <ellipse cx="120" cy="80" rx="16" ry="8" fill="#7a0022" opacity="0.25"/>
+            <ellipse cx="70" cy="110" rx="10" ry="6" fill="#7a0022" opacity="0.18"/>
+            <ellipse cx="100" cy="120" rx="7" ry="4" fill="#7a0022" opacity="0.13"/>
+            <ellipse cx="60" cy="70" rx="8" ry="4" fill="#7a0022" opacity="0.18"/>
+            <ellipse cx="110" cy="60" rx="6" ry="3" fill="#7a0022" opacity="0.12"/>
+        </svg>
+    </div>
+    <script>
+        for (let i = 0; i < 60; i++) {
+            let star = document.createElement('div');
+            star.className = 'star';
+            let size = Math.random() * 2.2 + 0.8;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.top = (Math.random() * 98) + 'vh';
+            star.style.left = (Math.random() * 98) + 'vw';
+            star.style.opacity = (Math.random() * 0.5 + 0.5).toFixed(2);
+            document.body.appendChild(star);
+        }
+    </script>
+    <div class="container">
+        <h2 id="form-title">Login</h2>
+        <div id="form-messages"></div>
+        <form id="login-form">
+            <div class="form-group">
+                <label for="login-username">Username</label>
+                <input type="text" id="login-username" name="login-username" autocomplete="username">
+                <div class="error" id="login-username-error"></div>
+            </div>
+            <div class="form-group password-group">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" name="login-password" autocomplete="current-password">
+                <button type="button" class="password-toggle" data-target="login-password" tabindex="-1">Show</button>
+                <div class="error" id="login-password-error"></div>
+            </div>
+            <button type="submit" class="btn">Login</button>
+            <div style="margin-top:10px; text-align:center;">
+                <span class="toggle-link" id="show-register">Don't have an account? Register</span>
+            </div>
+        </form>
+        <form id="register-form" style="display:none;">
+            <div class="form-group">
+                <label for="reg-username">Username</label>
+                <input type="text" id="reg-username" name="reg-username" autocomplete="off">
+                <div class="error" id="reg-username-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="reg-email">Email</label>
+                <input type="email" id="reg-email" name="reg-email" autocomplete="off">
+                <div class="error" id="reg-email-error"></div>
+            </div>
+            <div class="form-group password-group">
+                <label for="reg-password">Password</label>
+                <input type="password" id="reg-password" name="reg-password" autocomplete="new-password">
+                <button type="button" class="password-toggle" data-target="reg-password" tabindex="-1">Show</button>
+                <div class="error" id="reg-password-error"></div>
+            </div>
+            <div class="form-group password-group">
+                <label for="reg-password2">Retype Password</label>
+                <input type="password" id="reg-password2" name="reg-password2" autocomplete="new-password">
+                <button type="button" class="password-toggle" data-target="reg-password2" tabindex="-1">Show</button>
+                <div class="error" id="reg-password2-error"></div>
+            </div>
+            <button type="submit" class="btn">Register</button>
+            <div style="margin-top:10px; text-align:center;">
+                <span class="toggle-link" id="show-login">Already have an account? Login</span>
+            </div>
+        </form>
+    </div>
+    <script>
+        var forbiddenWords = [
+            "fuck", "shit", "bitch", "asshole", "bastard", "dick", "cunt", "pussy", "fag", "nigger", "nigga", "retard",
+            "putanginamo", "tanginamo","tanga", "inutil", "tarantado", "siraulo", "supot", "bading", "bobo", "bullshet", "mamataykana"
+        ];
+
+        function buildForbiddenRegex(words) {
+            function leetify(char) {
+                var map = {
+                    'a': '[a@4]',
+                    'b': '[b8]',
+                    'c': '[c(\\[]',
+                    'e': '[e3]',
+                    'g': '[g9]',
+                    'i': '[i1!|]',
+                    'l': '[l1!|]',
+                    'o': '[o0]',
+                    's': '[s5$]',
+                    't': '[t7+]',
+                    'z': '[z2]'
+                };
+                return map[char.toLowerCase()] || char;
+            }
+            function wordToRegex(word) {
+                var chars = word.split('').map(leetify);
+                return chars.join('[\\W_]*');
+            }
+            var patterns = words.map(wordToRegex);
+            return new RegExp('(' + patterns.join('|') + ')', 'i');
+        }
+        var forbiddenRegex = buildForbiddenRegex(forbiddenWords);
+
+        function validateUsername(username) {
+            if (!username) return "Username is required.";
+            if (username.length < 3) return "Username must be at least 3 characters.";
+            if (forbiddenRegex.test(username)) return "We can't allow that username.";
+            return "";
+        }
+        function validateEmail(email) {
+            if (!email) return "Email is required.";
+            var allowedDomains = [
+                "hotmail.com", "hotmail.ph",
+                "yahoo.com", "yahoo.ph",
+                "gmail.com", "gmail.ph",
+                "outlook.com", "outlook.ph",
+                "bastatate-u.edu.ph"
+            ];
+            var emailParts = email.split("@");
+            if (emailParts.length !== 2) return "Invalid email format.";
+            var domain = emailParts[1].toLowerCase();
+
+            var isAllowed = allowedDomains.some(function(allowed) {
+                return domain === allowed;
+            });
+
+            if (!isAllowed) {
+                return "Only hotmail, yahoo, gmail, outlook, or bastatate-u.edu.ph emails are allowed.";
+            }
+
+            var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!re.test(email)) return "Invalid email format.";
+            if (forbiddenRegex.test(email)) return "We can't allow that email address.";
+            return "";
+        }
+        function validatePassword(password) {
+            if (!password) return "Password is required.";
+            if (password.length < 6) return "Password must be at least 6 characters.";
+            if (!/[A-Z]/.test(password)) return "Password must contain at least one uppercase letter.";
+            if (!/[a-z]/.test(password)) return "Password must contain at least one lowercase letter.";
+            if (!/[0-9]/.test(password)) return "Password must contain at least one number.";
+            if (forbiddenRegex.test(password)) return "We can't allow that password.";
+            return "";
+        }
+        function validateRetypePassword(password, password2) {
+            if (!password2) return "Please retype your password.";
+            if (password !== password2) return "Passwords do not match.";
+            return "";
+        }
+
+        var staticAccount = {
+            username: "User",
+            password: "UserPass1"
+        };
+
+        $('#show-register').click(function() {
+            $('#login-form').hide();
+            $('#register-form').show();
+            $('#form-title').text('Register');
+            $('#form-messages').html('');
+        });
+        $('#show-login').click(function() {
+            $('#register-form').hide();
+            $('#login-form').show();
+            $('#form-title').text('Login');
+            $('#form-messages').html('');
+        });
+
+        $(document).on('click', '.password-toggle', function() {
+            var targetId = $(this).attr('data-target');
+            var $input = $('#' + targetId);
+            if ($input.attr('type') === 'password') {
+                $input.attr('type', 'text');
+                $(this).text('Hide');
+            } else {
+                $input.attr('type', 'password');
+                $(this).text('Show');
+            }
+        });
+
+        $('#login-form').submit(function(e) {
+            e.preventDefault();
+            var username = $('#login-username').val().trim();
+            var password = $('#login-password').val();
+
+            $('#login-username-error').text('');
+            $('#login-password-error').text('');
+            $('#form-messages').html('');
+
+            var userErr = validateUsername(username);
+            var passErr = validatePassword(password);
+
+            if (userErr) {
+                $('#login-username-error').text(userErr);
+                return;
+            }
+            if (passErr) {
+                $('#login-password-error').text(passErr);
+                return;
+            }
+
+            if (username === staticAccount.username && password === staticAccount.password) {
+                window.location.href = "card.html";
+            } else {
+                $('#form-messages').html('<div class="error">Invalid username or password. (Only the static account works.)</div>');
+            }
+        });
+
+        $('#register-form').submit(function(e) {
+            e.preventDefault();
+            var username = $('#reg-username').val().trim();
+            var email = $('#reg-email').val().trim();
+            var password = $('#reg-password').val();
+            var password2 = $('#reg-password2').val();
+
+            $('#reg-username-error').text('');
+            $('#reg-email-error').text('');
+            $('#reg-password-error').text('');
+            $('#reg-password2-error').text('');
+            $('#form-messages').html('');
+
+            var userErr = validateUsername(username);
+            var emailErr = validateEmail(email);
+            var passErr = validatePassword(password);
+            var pass2Err = validateRetypePassword(password, password2);
+
+            var hasError = false;
+            if (userErr) { $('#reg-username-error').text(userErr); hasError = true; }
+            if (emailErr) { $('#reg-email-error').text(emailErr); hasError = true; }
+            if (passErr) { $('#reg-password-error').text(passErr); hasError = true; }
+            if (pass2Err) { $('#reg-password2-error').text(pass2Err); hasError = true; }
+
+            if (hasError) return;
+
+            $('#form-messages').html('<div class="success">Registration successful! (But only the static account can log in.)</div>');
+            $('#register-form')[0].reset();
+        });
+
+        $('#reg-username').on('input', function() {
+            $('#reg-username-error').text(validateUsername($(this).val().trim()));
+        });
+        $('#reg-email').on('input', function() {
+            $('#reg-email-error').text(validateEmail($(this).val().trim()));
+        });
+        $('#reg-password').on('input', function() {
+            $('#reg-password-error').text(validatePassword($(this).val()));
+        });
+        $('#reg-password2').on('input', function() {
+            $('#reg-password2-error').text(validateRetypePassword($('#reg-password').val(), $(this).val()));
+        });
+
+        $('#login-username').on('input', function() {
+            $('#login-username-error').text(validateUsername($(this).val().trim()));
+        });
+        $('#login-password').on('input', function() {
+            $('#login-password-error').text(validatePassword($(this).val()));
+        });
+
+        window.forbiddenWords = forbiddenWords;
+        window.buildForbiddenRegex = buildForbiddenRegex;
+        window.updateForbiddenWords = function(newList) {
+            forbiddenWords = newList;
+            forbiddenRegex = buildForbiddenRegex(forbiddenWords);
+        };
+    </script>
+    <div class="footer-note">
+        <strong>NOTE THE ACCOUNT IS:</strong><br>
+        USERNAME:User<br>
+        PASSWORD:UserPass1
+    </div>
+</body>
+</html>

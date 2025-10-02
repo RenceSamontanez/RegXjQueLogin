@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bootstrap Cards Example</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="card and index.css">
+</head>
+<body>
+    <!-- Moon and Stars Background -->
+    <div class="moon-bg-container" aria-hidden="true">
+      <div class="moon-svg-wrapper" id="moonSvgWrapper">
+        <svg id="moon-svg" width="100%" height="100%" viewBox="0 0 180 180" style="z-index:1;">
+          <defs>
+            <radialGradient id="moonGlow" cx="50%" cy="50%" r="60%">
+              <stop offset="0%" stop-color="#ff1744" stop-opacity="1"/>
+              <stop offset="60%" stop-color="#a3001a" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#1a0022" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="moonBody" cx="50%" cy="50%" r="80%">
+              <stop offset="0%" stop-color="#ff1744"/>
+              <stop offset="60%" stop-color="#a3001a"/>
+              <stop offset="100%" stop-color="#4a001a"/>
+            </radialGradient>
+          </defs>
+          <g id="moon">
+            <circle cx="90" cy="90" r="58" fill="url(#moonGlow)" />
+            <circle cx="90" cy="90" r="45" fill="url(#moonBody)" />
+            <ellipse cx="120" cy="80" rx="10" ry="5" fill="#7a0022" opacity="0.25"/>
+            <ellipse cx="70" cy="110" rx="6" ry="3" fill="#7a0022" opacity="0.18"/>
+            <ellipse cx="100" cy="120" rx="4" ry="2" fill="#7a0022" opacity="0.13"/>
+            <ellipse cx="60" cy="70" rx="5" ry="2.5" fill="#7a0022" opacity="0.18"/>
+            <ellipse cx="110" cy="60" rx="3" ry="1.5" fill="#7a0022" opacity="0.12"/>
+          </g>
+        </svg>
+      </div>
+      <!-- Stars will be injected here by JS -->
+    </div>
+    <!-- Greeting Character Bubble -->
+    <div class="greeting-character-container" id="greetingCharacter">
+      <img src="greeting_char.png" class="greeting-character-img" alt="Greeting Character" onerror="this.src='saesae.jpg'">
+      <div class="greeting-bubble">
+        <strong>Welcome, User!</strong><br>
+        <span>
+          I'm Sae, your friendly guide! 🌙<br>
+        </span>
+      </div>
+    </div>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom mb-4">
+      <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center" href="index.html" style="cursor:pointer;">
+          LOGOUT
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavDropdown">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link active" aria-current="page" href="#">Navigation </a>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Dropdown
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdownMenuLink">
+                <li><a class="dropdown-item" href="#">This</a></li>
+                <li><a class="dropdown-item" href="#">is</a></li>
+                <li><a class="dropdown-item" href="#">just</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="#">an example (c from bootstrap)</a></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <div class="main-content-wrapper" style="position:relative; min-height:0;">
+      <div class="centered-paragraph-container">
+        <div class="centered-paragraph-flex">
+          <img src="saesae.jpg" class="boomer-img" alt="Boomer Left">
+          <p class="centered-paragraph">
+            Welcome, and thank you for logging in! Explore the Card Gallery and enjoy discovering unique designs crafted to inspire—your journey starts here.
+          </p>
+          <img src="rinrin.jpg" class="boomer-img" alt="Boomer Right">
+        </div>
+      </div>
+      <div class="cards-section-container">
+        <div class="container">
+          <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            <div class="col">
+              <div class="card h-100">
+                <img src="Sae.jpg" class="card-img-top" alt="GIF 1">
+              </div>
+            </div>
+            <div class="col d-flex flex-column align-items-center">
+              <div class="sae-vs-rin-section w-100">
+                <div class="sae-vs-rin-header">Sae VS Rin</div>
+                <img src="sae vs rin.gif" class="sae-vs-rin-img" alt="Sae VS Rin GIF">
+              </div>
+            </div>
+            <div class="col">
+              <div class="card h-100">
+                <img src="Rin.jpg" class="card-img-top" alt="GIF 3">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      // --- MOON & STARS ---
+      const moonBgContainer = document.querySelector('.moon-bg-container');
+      let starTimer = null;
+
+      function clearStars() {
+        // Remove all .star elements in moonBgContainer
+        moonBgContainer.querySelectorAll('.star').forEach(star => star.remove());
+      }
+
+      function randomStarColor() {
+        // 85% white, 15% pale yellow
+        return Math.random() < 0.85 ? "#fff" : "#ffe9a3";
+      }
+
+      function createStars() {
+        clearStars();
+        const numStars = 60;
+        for (let i = 0; i < numStars; i++) {
+          let star = document.createElement('div');
+          star.className = 'star';
+          let size = Math.random() * 2.2 + 0.8;
+          star.style.width = size + 'px';
+          star.style.height = size + 'px';
+          star.style.top = (Math.random() * 98) + 'vh';
+          star.style.left = (Math.random() * 98) + 'vw';
+          star.style.opacity = (Math.random() * 0.5 + 0.5).toFixed(2);
+          star.style.background = randomStarColor();
+          moonBgContainer.appendChild(star);
+        }
+      }
+
+      // Regenerate stars every 60 seconds
+      function startStarTimer() {
+        if (starTimer) clearInterval(starTimer);
+        starTimer = setInterval(createStars, 60000);
+      }
+
+      // Responsive: regenerate stars on resize
+      window.addEventListener('resize', createStars);
+
+      // Initial setup
+      createStars();
+      startStarTimer();
+
+      // --- GREETING BUBBLE POPUP LOGIC ---
+      const greetingCharacter = document.getElementById('greetingCharacter');
+      let greetingTimeout = null;
+
+      function showGreetingBubble() {
+        greetingCharacter.classList.add('visible');
+      }
+      function hideGreetingBubble() {
+        greetingCharacter.classList.remove('visible');
+      }
+
+      // Show on login for 3.5 seconds, then hide
+      window.addEventListener('DOMContentLoaded', function() {
+        showGreetingBubble();
+        greetingTimeout = setTimeout(() => {
+          hideGreetingBubble();
+        }, 3500);
+      });
+
+      // Show on hover, hide on mouseleave
+      greetingCharacter.addEventListener('mouseenter', function() {
+        showGreetingBubble();
+        if (greetingTimeout) {
+          clearTimeout(greetingTimeout);
+          greetingTimeout = null;
+        }
+      });
+      greetingCharacter.addEventListener('mouseleave', function() {
+        hideGreetingBubble();
+      });
+
+      // Also allow the user to hover over the image or bubble to show
+      // (pointer-events: auto on children)
+      // Optionally, you could add a small "?" or "info" icon to make it more discoverable
+
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
